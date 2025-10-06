@@ -1,8 +1,8 @@
 FactoryBot.define do
   factory :menu_item do
-    menu { nil }
-    name { "MyString" }
-    description { "MyText" }
-    price { "9.99" }
+    name { "Eggs Benedict" }
+    description { "Poached eggs with hollandaise sauce" }
+    price { 12.99 }
+    association :menu
   end
 end

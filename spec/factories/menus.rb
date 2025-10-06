@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :menu do
-    name { "MyString" }
-    description { "MyText" }
+    name { "Breakfast" }
+    description { "Morning menu" }
   end
 end
