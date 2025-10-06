@@ -55,4 +55,7 @@ end
 group :test do
   # Shoulda matchers for elegant one-liner tests
   gem "shoulda-matchers", "~> 6.0"
+  
+  # SimpleCov for tracking test coverage
+  gem 'simplecov', require: false
 end
