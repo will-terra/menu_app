@@ -27,7 +27,7 @@ class MenusController < ApplicationController
     if menu.save
       render json: menu, status: :created
     else
-      render json: { errors: menu.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: menu.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -37,7 +37,7 @@ class MenusController < ApplicationController
     if @menu.update(menu_params)
       render json: @menu
     else
-      render json: { errors: @menu.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @menu.errors.full_messages }, status: :unprocessable_content
     end
   end
 
