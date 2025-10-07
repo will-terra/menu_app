@@ -1,64 +1,42 @@
 class MenusController < ApplicationController
-  # Set up menu before executing show, update and destroy actions
-  before_action :set_menu, only: [ :show, :update, :destroy ]
+  # Set up restaurant before executing any action in this controller
+  before_action :set_restaurant
 
-  # GET /menus - List all menus with their items
-  # Uses includes to prevent N+1 queries when loading menu_items
+  # GET /restaurants/:restaurant_id/menus - List all menus for a specific restaurant
   def index
-    menus = Menu.includes(:menu_items).all
-    render json: menus.as_json(
-      only: [ :id, :name, :description ],
-      include: { menu_items: { only: [ :id, :name, :description, :price ] } }
-    )
+    render json: @restaurant.menus, include: :menu_items
   end
 
-  # GET /menus/:id - Show a specific menu with its items
+  # GET /restaurants/:restaurant_id/menus/:id - Show a specific menu with its items
   def show
-    render json: @menu.as_json(
-      only: [ :id, :name, :description ],
-      include: { menu_items: { only: [ :id, :name, :description, :price ] } }
-    )
-  end
-
-  # POST /menus - Create a new menu
-  # Returns status 201 (created) if successful or 422 if there are errors
-  def create
-    menu = Menu.new(menu_params)
-    if menu.save
-      render json: menu, status: :created
-    else
-      render json: { errors: menu.errors.full_messages }, status: :unprocessable_content
-    end
-  end
-
-  # PATCH/PUT /menus/:id - Update an existing menu
-  # Returns the updated menu or error messages
-  def update
-    if @menu.update(menu_params)
-      render json: @menu
-    else
-      render json: { errors: @menu.errors.full_messages }, status: :unprocessable_content
-    end
-  end
-
-  # DELETE /menus/:id - Remove a menu
-  # Returns only status 204 (no content) after deletion
-  def destroy
-    @menu.destroy
-    head :no_content
-  end
-
-  private
-
-  # Locate the menu by ID or return 404 error if not found
-  def set_menu
-    @menu = Menu.find(params[:id])
+    menu = @restaurant.menus.find(params[:id])
+    render json: menu, include: :menu_items
   rescue ActiveRecord::RecordNotFound
     render json: { error: "menu_not_found" }, status: :not_found
   end
 
-  # Filter permitted parameters for menu creation/update
+  # POST /restaurants/:restaurant_id/menus - Create a new menu for a specific restaurant
+  # Returns status 201 (created) if successful or 422 if there are errors
+  def create
+    menu = @restaurant.menus.build(menu_params)
+    if menu.save
+      render json: menu, status: :created
+    else
+      render json: { errors: menu.errors.full_messages }, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  # Locate the parent restaurant by restaurant_id or return 404 error if not found
+  def set_restaurant
+    @restaurant = Restaurant.find(params[:restaurant_id])
+  rescue ActiveRecord::RecordNotFound
+    render json: { error: "restaurant_not_found" }, status: :not_found
+  end
+
+  # Filter permitted parameters for menu creation
   def menu_params
-    params.require(:menu).permit(:name, :description)
+    params.require(:menu).permit(:name)
   end
 end
