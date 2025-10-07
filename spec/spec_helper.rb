@@ -3,7 +3,7 @@ require 'simplecov'
 SimpleCov.start 'rails' do
   # You can add filters to ignore certain files
   # add_filter '/app/secrets'
-  
+
   # You can add groups to organize the coverage report
   add_group 'Controllers', 'app/controllers'
   add_group 'Models', 'app/models'

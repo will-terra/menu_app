@@ -6,7 +6,7 @@ RSpec.describe Menu, type: :model do
   # Tests that a Menu must have a name
   # This validates the presence validation defined in the Menu model
   it { should validate_presence_of(:name) }
-  
+
   # Tests that Menu has many menu_items with a dependent destroy relationship
   # This validates that when a menu is deleted, its menu items are also deleted
   it { should have_many(:menu_items).dependent(:destroy) }

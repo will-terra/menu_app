@@ -22,24 +22,24 @@ RSpec.describe "MenuItems API", type: :request do
       it "returns validation errors" do
         # Attempt to create a menu item without a name
         post "/menus/#{menu.id}/menu_items", params: { menu_item: { price: 5.0 } }
-        
+
         expect(response).to have_http_status(:unprocessable_content)
         body = JSON.parse(response.body)
-        
+
         # Check that the errors array exists and contains the appropriate message
         expect(body).to have_key('errors')
         expect(body['errors']).to include(/name/i) # Match any error message containing "name"
       end
     end
-    
+
     context "when the price is negative" do
       # Tests that the API returns validation errors when price is negative
       it "returns validation errors for negative price" do
         post "/menus/#{menu.id}/menu_items", params: { menu_item: { name: "Salad", price: -5.0 } }
-        
+
         expect(response).to have_http_status(:unprocessable_content)
         body = JSON.parse(response.body)
-        
+
         expect(body).to have_key('errors')
         expect(body['errors']).to include(/price/i) # Match any error message containing "price"
       end
@@ -81,16 +81,16 @@ RSpec.describe "MenuItems API", type: :request do
       # by sending a GET request and verifying the response status and body
       it "returns all menu items for the specified menu" do
         get "/menus/#{menu.id}/menu_items"
-        
+
         expect(response).to have_http_status(:ok)
         body = JSON.parse(response.body)
-        
+
         expect(body).to be_an(Array)
         expect(body.length).to eq(2)
         expect(body.map { |item| item["name"] }).to include("Burger", "Fries")
-        
+
         # Verify only the specified fields are returned
-        expect(body.first.keys).to match_array(["id", "name", "description", "price"])
+        expect(body.first.keys).to match_array([ "id", "name", "description", "price" ])
       end
     end
 
@@ -99,20 +99,20 @@ RSpec.describe "MenuItems API", type: :request do
       # under a menu that has no items
       it "returns an empty array" do
         get "/menus/#{menu.id}/menu_items"
-        
+
         expect(response).to have_http_status(:ok)
         body = JSON.parse(response.body)
-        
+
         expect(body).to eq([])
       end
     end
-    
+
     context "when the menu does not exist" do
       # Tests that the API returns a 404 not found error
       # when trying to retrieve menu items under a non-existing menu
       it "returns a not found error" do
         get "/menus/9999/menu_items"
-        
+
         expect(response).to have_http_status(:not_found)
         body = JSON.parse(response.body)
         expect(body['error']).to eq('menu_not_found')

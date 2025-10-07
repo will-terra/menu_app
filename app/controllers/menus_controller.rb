@@ -1,22 +1,22 @@
 class MenusController < ApplicationController
   # Set up menu before executing show, update and destroy actions
-  before_action :set_menu, only: [:show, :update, :destroy]
+  before_action :set_menu, only: [ :show, :update, :destroy ]
 
   # GET /menus - List all menus with their items
   # Uses includes to prevent N+1 queries when loading menu_items
   def index
     menus = Menu.includes(:menu_items).all
     render json: menus.as_json(
-      only: [:id, :name, :description],
-      include: { menu_items: { only: [:id, :name, :description, :price] } }
+      only: [ :id, :name, :description ],
+      include: { menu_items: { only: [ :id, :name, :description, :price ] } }
     )
   end
 
   # GET /menus/:id - Show a specific menu with its items
   def show
     render json: @menu.as_json(
-      only: [:id, :name, :description],
-      include: { menu_items: { only: [:id, :name, :description, :price] } }
+      only: [ :id, :name, :description ],
+      include: { menu_items: { only: [ :id, :name, :description, :price ] } }
     )
   end
 
@@ -54,7 +54,7 @@ class MenusController < ApplicationController
   def set_menu
     @menu = Menu.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    render json: { error: 'menu_not_found' }, status: :not_found
+    render json: { error: "menu_not_found" }, status: :not_found
   end
 
   # Filter permitted parameters for menu creation/update
