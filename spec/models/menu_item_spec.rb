@@ -14,9 +14,16 @@ RSpec.describe MenuItem, type: :model do
   it { should validate_presence_of(:name) }
 
   # Tests that a MenuItem name must be unique (case insensitive)
-  # This validates the uniqueness validation defined in the model
-  describe "uniqueness validation" do
-    subject { build(:menu_item) }
-    it { should validate_uniqueness_of(:name).case_insensitive }
+  # This validates the uniqueness validation through name_normalized
+  describe "name uniqueness validation" do
+    it "validates that items with the same normalized name are not valid" do
+      # Create first menu item
+      create(:menu_item, name: "Eggs Benedict")
+      # Try to create another menu item with the same name but different casing/spacing
+      menu_item2 = build(:menu_item, name: "eggs benedict ")
+      
+      expect(menu_item2).not_to be_valid
+      expect(menu_item2.errors[:name_normalized]).to include("has already been taken")
+    end
   end
 end
