@@ -19,7 +19,7 @@ class RestaurantsController < ApplicationController
     if restaurant.save
       render json: restaurant, status: :created
     else
-      render json: { errors: restaurant.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: restaurant.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -27,6 +27,6 @@ class RestaurantsController < ApplicationController
 
   # Filter permitted parameters for restaurant creation
   def restaurant_params
-    params.require(:restaurant).permit(:name, :address)
+    params.require(:restaurant).permit(:name)
   end
 end
