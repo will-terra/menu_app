@@ -19,12 +19,12 @@ class MenuEntriesController < ApplicationController
     end
 
     # Create a new entry associating the menu item with this menu
-    entry = @menu.menu_entries.build(menu_item: item, price: params[:price])
+    entry = @menu.menu_entries.build(menu_item: item)
 
     if entry.save
       render json: entry, include: :menu_item, status: :created
     else
-      render json: { errors: entry.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: entry.errors.full_messages }, status: :unprocessable_content
     end
   rescue ActiveRecord::RecordNotFound
     render json: { error: "menu_item_not_found" }, status: :not_found

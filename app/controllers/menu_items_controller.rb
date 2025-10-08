@@ -4,12 +4,12 @@ class MenuItemsController < ApplicationController
 
   # GET /menu_items - Lists all menu items with their basic details
   def index
-    render json: MenuItem.all.as_json(only: [ :id, :name, :description, :default_price ])
+    render json: MenuItem.all.as_json(only: [ :id, :name, :description, :price ])
   end
 
   # GET /menu_items/:id - Shows details of a specific menu item
   def show
-    render json: @menu_item.as_json(only: [ :id, :name, :description, :default_price ])
+    render json: @menu_item.as_json(only: [ :id, :name, :description, :price ])
   end
 
   # POST /menu_items - Creates a new menu item
@@ -19,7 +19,7 @@ class MenuItemsController < ApplicationController
     if item.save
       render json: item, status: :created
     else
-      render json: { errors: item.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: item.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -29,7 +29,7 @@ class MenuItemsController < ApplicationController
     if @menu_item.update(menu_item_params)
       render json: @menu_item
     else
-      render json: { errors: @menu_item.errors.full_messages }, status: :unprocessable_entity
+      render json: { errors: @menu_item.errors.full_messages }, status: :unprocessable_content
     end
   end
 
@@ -51,6 +51,6 @@ class MenuItemsController < ApplicationController
 
   # Filter permitted parameters for menu item creation/update
   def menu_item_params
-    params.require(:menu_item).permit(:name, :description, :default_price)
+    params.require(:menu_item).permit(:name, :description, :price)
   end
 end
