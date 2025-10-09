@@ -7,6 +7,6 @@ class MenuItem < ApplicationRecord
   validates :name_normalized, uniqueness: { case_sensitive: false }
 
   def normalize_name
-    self.name_normalized = name.strip.downcase.squeeze(' ') unless name.blank?
+    self.name_normalized = name&.strip&.downcase&.squeeze(" ")
   end
 end

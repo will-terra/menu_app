@@ -5,7 +5,7 @@ require 'rails_helper'
 RSpec.describe "Menus API", type: :request do
   # Create a restaurant for nesting menus
   let!(:restaurant) { create(:restaurant) }
-  
+
   describe "GET /restaurants/:restaurant_id/menus" do
     # Creates test data using FactoryBot before each test in this block
     let!(:menu) { create(:menu, restaurant: restaurant) }
@@ -15,18 +15,18 @@ RSpec.describe "Menus API", type: :request do
     # Tests that the API returns a list of menus with their associated menu items
     it "returns menus with their menu_items" do
       get "/restaurants/#{restaurant.id}/menus"
-      
+
       expect(response).to have_http_status(:ok)
       body = JSON.parse(response.body)
-      
+
       expect(body).to be_an(Array)
       expect(body.first['name']).to eq(menu.name)
       expect(body.first['menu_items'].first['name']).to eq(menu_item.name)
     end
-    
+
     it "returns 404 when the restaurant doesn't exist" do
       get "/restaurants/999999/menus"
-      
+
       expect(response).to have_http_status(:not_found)
       body = JSON.parse(response.body)
       expect(body['error']).to eq('restaurant_not_found')
@@ -64,7 +64,7 @@ RSpec.describe "Menus API", type: :request do
     # Test case for handling not found scenario
     it "returns a 404 status when menu doesn't exist" do
       get "/restaurants/#{restaurant.id}/menus/999999"
-      
+
       expect(response).to have_http_status(:not_found)
       body = JSON.parse(response.body)
       expect(body['error']).to eq('menu_not_found')
@@ -75,7 +75,7 @@ RSpec.describe "Menus API", type: :request do
     # Tests that the API can create a new menu with the provided parameters
     it "creates a menu" do
       post "/restaurants/#{restaurant.id}/menus", params: { menu: { name: "Dinner" } }
-      
+
       expect(response).to have_http_status(:created)
       body = JSON.parse(response.body)
       expect(body['name']).to eq("Dinner")

@@ -9,23 +9,23 @@ RSpec.describe "MenuItems API", type: :request do
       # Create some menu items
       create(:menu_item, name: "Burger")
       create(:menu_item, name: "Fries")
-      
+
       get "/menu_items"
-      
+
       expect(response).to have_http_status(:ok)
       body = JSON.parse(response.body)
-      
+
       expect(body).to be_an(Array)
       expect(body.length).to eq(2)
       expect(body.map { |item| item["name"] }).to include("Burger", "Fries")
     end
   end
-  
+
   describe "POST /menu_items" do
     # Tests that the API can create a new menu item
     it "creates a menu_item" do
       post "/menu_items", params: { menu_item: { name: "Salad", price: 5.0 } }
-      
+
       expect(response).to have_http_status(:created)
       body = JSON.parse(response.body)
       expect(body['name']).to eq("Salad")
@@ -36,7 +36,7 @@ RSpec.describe "MenuItems API", type: :request do
       # Tests that the API returns validation errors when creating a menu item with invalid data
       it "returns validation errors" do
         # Attempt to create a menu item without a name
-        post "/menu_items", params: { menu_item: { default_price: 5.0 } }
+        post "/menu_items", params: { menu_item: { price: 5.0 } }
 
         expect(response).to have_http_status(:unprocessable_content)
         body = JSON.parse(response.body)
@@ -56,7 +56,7 @@ RSpec.describe "MenuItems API", type: :request do
       # by sending a GET request and verifying the response status and body
       it "returns the menu_item details" do
         get "/menu_items/#{menu_item.id}"
-        
+
         expect(response).to have_http_status(:ok)
         body = JSON.parse(response.body)
         expect(body['name']).to eq(menu_item.name)
@@ -68,49 +68,49 @@ RSpec.describe "MenuItems API", type: :request do
       # when trying to retrieve a non-existing menu item
       it "returns a not found error" do
         get "/menu_items/9999"
-        
+
         expect(response).to have_http_status(:not_found)
         body = JSON.parse(response.body)
         expect(body['error']).to eq('menu_item_not_found')
       end
     end
   end
-  
+
   describe "PATCH /menu_items/:id" do
     let!(:menu_item) { create(:menu_item, name: "Original Item") }
-    
+
     it "updates a menu item successfully" do
       patch "/menu_items/#{menu_item.id}", params: { menu_item: { name: "Updated Item" } }
-      
+
       expect(response).to have_http_status(:ok)
       body = JSON.parse(response.body)
       expect(body['name']).to eq("Updated Item")
     end
-    
+
     it "returns validation errors when update is invalid" do
       patch "/menu_items/#{menu_item.id}", params: { menu_item: { name: "" } }
-      
+
       expect(response).to have_http_status(:unprocessable_content)
       body = JSON.parse(response.body)
       expect(body).to have_key('errors')
     end
   end
-  
+
   describe "DELETE /menu_items/:id" do
     let!(:menu_item) { create(:menu_item) }
-    
+
     it "deletes the menu item" do
       expect {
         delete "/menu_items/#{menu_item.id}"
       }.to change(MenuItem, :count).by(-1)
-      
+
       expect(response).to have_http_status(:no_content)
       expect(response.body).to be_empty
     end
-    
+
     it "returns 404 when trying to delete a non-existent menu item" do
       delete "/menu_items/9999"
-      
+
       expect(response).to have_http_status(:not_found)
     end
   end
