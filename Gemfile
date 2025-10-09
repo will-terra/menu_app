@@ -49,7 +49,7 @@ group :development, :test do
   gem "rspec-rails", "~> 6.1.0"
 
   # Factory Bot for test fixtures
-  gem "factory_bot_rails", "~> 6.4.0"
+  gem "factory_bot_rails", "~> 6.5.1"
 end
 
 group :test do
