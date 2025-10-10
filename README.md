@@ -97,3 +97,121 @@ By default, the application will be available at http://localhost:3000
 - **Data Integrity**: Added appropriate validations across all models
 - **Many-to-Many Relationships**: Menu items can now appear on multiple menus of a restaurant
 
+## JSON Data Import (Level 3)
+
+This project supports importing restaurant data, menus, and menu items from JSON files.
+
+### HTTP Endpoint
+
+Send a JSON file using `curl`:
+
+```bash
+curl -X POST -F "file=@restaurant_data.json" http://localhost:3000/import
+```
+
+### JSON Format
+
+The JSON file must follow this format:
+
+```json
+{
+  "restaurants": [
+    {
+      "name": "Poppo's Cafe",
+      "menus": [
+        {
+          "name": "lunch",
+          "menu_items": [
+            {
+              "name": "Burger",
+              "price": 9.00
+            },
+            {
+              "name": "Small Salad",
+              "price": 5.00
+            }
+          ]
+        },
+        {
+          "name": "dinner",
+          "menu_items": [
+            {
+              "name": "Burger",
+              "price": 15.00
+            },
+            {
+              "name": "Large Salad",
+              "price": 8.00
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Casa del Poppo",
+      "menus": [
+        {
+          "name": "lunch",
+          "dishes": [
+            {
+              "name": "Chicken Wings",
+              "price": 9.00
+            },
+            {
+              "name": "Burger",
+              "price": 9.00
+            }
+          ]
+        },
+        {
+          "name": "dinner",
+          "dishes": [
+            {
+              "name": "Mega \"Burger\"",
+              "price": 22.00
+            },
+            {
+              "name": "Lobster Mac & Cheese",
+              "price": 31.00
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+**Note**: The format supports both `menu_items` and `dishes` arrays for menu items to provide flexibility in JSON structure.
+
+### API Response
+
+The API will return a JSON response with:
+
+```json
+{
+  "success": true,
+  "logs": [
+    "Restaurant: Poppo's Cafe imported.",
+    "Menu: lunch imported.",
+    "MenuItem: Burger added to Menu lunch.",
+    "MenuItem: Small Salad added to Menu lunch.",
+    "Menu: dinner imported.",
+    "MenuItem: Burger price updated to 15.0.",
+    "MenuItem: Burger added to Menu dinner.",
+    "MenuItem: Large Salad added to Menu dinner.",
+    "Restaurant: Casa del Poppo imported.",
+    "Menu: lunch imported.",
+    "MenuItem: Chicken Wings added to Menu lunch.",
+    "MenuItem: Burger price updated to 9.0.",
+    "MenuItem: Burger added to Menu lunch.",
+    "MenuItem: Chicken Wings already exists in Menu lunch.",
+    "Menu: dinner imported.",
+    "MenuItem: Mega \"Burger\" added to Menu dinner.",
+    "MenuItem: Lobster Mac & Cheese added to Menu dinner."
+  ]
+}
+```
+
+In case of errors, the response will have `"success": false` and will include error information in the logs.
+
