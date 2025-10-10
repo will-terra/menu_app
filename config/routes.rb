@@ -26,4 +26,9 @@ Rails.application.routes.draw do
   # PATCH/PUT /menu_items/:id - update menu item
   # DELETE /menu_items/:id - delete menu item
   resources :menu_items, only: [ :index, :show, :create, :update, :destroy ]
+
+
+  # Import endpoint for JSON data
+  # POST /import - Upload and process a JSON file with restaurant data
+  post "/import", to: "imports#create"
 end
