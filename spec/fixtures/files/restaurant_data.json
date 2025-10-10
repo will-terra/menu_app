@@ -1,1 +1,1 @@
-{"restaurants":[{"name":"Test Restaurant","address":"123 Main St","menus":[{"name":"Lunch Menu","menu_items":[{"name":"Burger","price":10.0,"description":"Beef burger"},{"name":"Salad","price":5.0,"description":"Green salad"}]}]}]}
+{"restaurants":[{"name":"Test Restaurant","address":"123 Main St","menus":[{"name":"Dinner Menu","menu_items":[{"name":"Pizza","price":12.0,"description":"Cheese pizza"}]}]}]}
