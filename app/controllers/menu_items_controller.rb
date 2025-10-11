@@ -2,14 +2,20 @@ class MenuItemsController < ApplicationController
   # Set up the menu item before show, update and destroy actions
   before_action :set_menu_item, only: [ :show, :update, :destroy ]
 
-  # GET /menu_items - Lists all menu items with their basic details
+  # GET /menu_items - Lists all menu items with their basic details and menu name
   def index
-    render json: MenuItem.all.as_json(only: [ :id, :name, :description, :price ])
+    render json: MenuItem.includes(:menu).as_json(
+      only: [ :id, :name, :description, :price ],
+      include: { menu: { only: [ :id, :name ] } }
+    )
   end
 
   # GET /menu_items/:id - Shows details of a specific menu item
   def show
-    render json: @menu_item.as_json(only: [ :id, :name, :description, :price ])
+    render json: @menu_item.as_json(
+      only: [ :id, :name, :description, :price ],
+      include: { menu: { only: [ :id, :name ] } }
+    )
   end
 
   # POST /menu_items - Creates a new menu item
@@ -51,6 +57,6 @@ class MenuItemsController < ApplicationController
 
   # Filter permitted parameters for menu item creation/update
   def menu_item_params
-    params.require(:menu_item).permit(:name, :description, :price)
+    params.require(:menu_item).permit(:name, :description, :price, :menu_id)
   end
 end

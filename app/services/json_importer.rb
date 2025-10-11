@@ -83,36 +83,38 @@ class JsonImporter
     end
   end
 
-  # Imports a menu item and associates it with the given menu
-  # Creates a new menu item if it doesn't exist in the system, or uses the existing one
-  # Ensures the menu item is linked to the menu via a menu entry
+  # Imports a menu item directly into the given menu
+  # Creates a new menu item directly in the menu or finds an existing one in the same menu
+  # For import operations, does not update existing items - only creates new ones
   # @param menu [Menu] The menu to add the item to
   # @param item_data [Hash] Item data including name, price, and description
   def import_menu_item(menu, item_data)
     # Standardize the item name by removing extra whitespace
     item_name = item_data["name"].strip
     price = item_data["price"]
+    description = item_data["description"]
 
-    # Find or create the menu item
-    item = MenuItem.find_or_create_by!(name: item_name) do |i|
-      i.price = price
-    end
+    # Check if item already exists in this menu
+    existing_item = menu.menu_items.find_by(name: item_name)
 
-    # Update price if it has changed
-    if item.price != price
-      item.update(price: price)
-      @logs << "MenuItem: #{item.name} price updated to #{price}."
-    end
-
-    # Create menu entry association if it doesn't exist yet
-    unless menu.menu_items.include?(item)
-      menu.menu_items << item
-      @logs << "MenuItem: #{item.name} added to Menu #{menu.name}."
+    if existing_item
+      # Item already exists - just log it, don't update
+      @logs << "MenuItem: #{item_name} already exists in Menu #{menu.name}."
     else
-      @logs << "MenuItem: #{item.name} already exists in Menu #{menu.name}."
+      # Create new menu item
+      item = menu.menu_items.create!(
+        name: item_name,
+        price: price,
+        description: description
+      )
+      @logs << "MenuItem: #{item.name} added to Menu #{menu.name}."
     end
+  rescue ActiveRecord::RecordInvalid => e
+    # Handle validation errors
+    @success = false
+    @logs << "Failed to import MenuItem: #{item_data['name']} - #{e.message}"
   rescue => e
-    # Handle errors specific to menu item import
+    # Handle other errors specific to menu item import
     @success = false
     @logs << "Failed to import MenuItem: #{item_data['name']} - #{e.message}"
   end

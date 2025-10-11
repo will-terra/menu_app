@@ -1,67 +1,50 @@
 # Menu App
 
-A restaurant menu management application that allows creating restaurants with multiple menus and menu items. This application demonstrates a robust Rails API with proper model associations, validations, and comprehensive test coverage.
+A Ruby on Rails API for managing restaurants, menus, and menu items.
+Supports multiple menus per restaurant, with menu-specific pricing for items.
 
-## Features
+## Overview
 
-- Restaurant management with multiple menus
-- Menu items that can appear on multiple menus
-- Smart name normalization to prevent duplicate menu items
-- RESTful API endpoints for all resources
-- Comprehensive test coverage
+- Multiple menus per restaurant (e.g., lunch, dinner)
+- Same item name allowed across menus with different prices
+- Unique constraint prevents duplicate items within the same menu
+- RESTful API with complete model validations and associations
+- JSON import for bulk data creation (create-only behavior)
+- Full RSpec test coverage
 
-## Models and Associations
+## Models & Relationships
 
-- **Restaurant**: Has many menus with cascade deletion
-- **Menu**: Belongs to a restaurant and has many menu items through menu entries
-- **MenuItem**: Has many menu entries and belongs to many menus
-- **MenuEntry**: Join table that connects menu items with menus
+- **Restaurant** – has many menus (dependent destroy)
+- **Menu** – belongs to a restaurant; has many menu items
+- **MenuItem** – belongs to a menu; unique per `[menu_id, name]`
 
-## Getting Started
+### Database Schema
+```
+restaurants
+  id, name, timestamps
 
-### Ruby version
-- Ruby 3.2.0 or higher
+menus
+  id, restaurant_id, name, timestamps
 
-### System dependencies
-- Rails 7.0 or higher
-- PostgreSQL database
+menu_items
+  id, menu_id, name, description, price, timestamps
+  UNIQUE (menu_id, name)
+```
 
-### Configuration
-Run the following command to install all required gems:
+## Setup
+
 ```bash
 bundle install
+rails db:create db:migrate
+rails s
 ```
+App runs at: [http://localhost:3000](http://localhost:3000)
 
-### Database creation
-Create the database with:
-```bash
-rails db:create
-```
-
-### Database initialization
-Set up the database schema with migrations:
-```bash
-rails db:migrate
-```
-
-### How to run the test suite
-Run the tests with:
+### Tests
 ```bash
 bundle exec rspec
 ```
-
-You can view the test coverage report by opening:
-```
-coverage/index.html
-```
-in your browser.
-
-### Running the application
-Start the Rails server with:
-```bash
-rails s
-```
-By default, the application will be available at http://localhost:3000
+Coverage report: `coverage/index.html`
 
 ## Available API Endpoints
 
@@ -80,30 +63,15 @@ By default, the application will be available at http://localhost:3000
 - `DELETE /restaurants/:restaurant_id/menus/:id` - Delete a menu
 
 ### Menu Items
-- `GET /menu_items` - List all menu items (global catalog)
+- `GET /menu_items` - List all menu items with their menu information
 - `GET /menu_items/:id` - Show details of a specific menu item
-- `POST /menu_items` - Create a new menu item
+- `POST /menu_items` - Create a new menu item (requires menu_id)
 - `PATCH/PUT /menu_items/:id` - Update an existing menu item
 - `DELETE /menu_items/:id` - Delete a menu item
 
-### Menu Entries (Nested under Menus)
-- `GET /menus/:menu_id/menu_entries` - List all menu items on a menu
-- `POST /menus/:menu_id/menu_entries` - Add an item to a menu
-- `DELETE /menus/:menu_id/menu_entries/:id` - Remove an item from a menu
+## JSON Import
 
-## Key Technical Solutions
-
-- **Preventing Duplicate Items**: Implemented before_validation callback that normalizes menu item names
-- **Data Integrity**: Added appropriate validations across all models
-- **Many-to-Many Relationships**: Menu items can now appear on multiple menus of a restaurant
-
-## JSON Data Import (Level 3)
-
-This project supports importing restaurant data, menus, and menu items from JSON files.
-
-### HTTP Endpoint
-
-Send a JSON file using `curl`:
+Import restaurants, menus, and items via JSON file:
 
 ```bash
 curl -X POST -F "file=@restaurant_data.json" http://localhost:3000/import
@@ -186,36 +154,42 @@ The JSON file must follow this format:
 }
 ```
 
-**Note**: The format supports both `menu_items` and `dishes` arrays for menu items to provide flexibility in JSON structure.
+### Import Rules
+- Creates new records; no updates or deletions
+- Detects duplicates within the same menu
+- Supports both `menu_items` and `dishes` keys
+- Logs all imported and skipped entries
 
 ### API Response
 
 The API will return a JSON response with:
 
 ```json
-{
-  "success": true,
-  "logs": [
+{"success":true,
+"logs":
+[
     "Restaurant: Poppo's Cafe imported.",
     "Menu: lunch imported.",
     "MenuItem: Burger added to Menu lunch.",
     "MenuItem: Small Salad added to Menu lunch.",
     "Menu: dinner imported.",
-    "MenuItem: Burger price updated to 15.0.",
     "MenuItem: Burger added to Menu dinner.",
     "MenuItem: Large Salad added to Menu dinner.",
     "Restaurant: Casa del Poppo imported.",
     "Menu: lunch imported.",
     "MenuItem: Chicken Wings added to Menu lunch.",
-    "MenuItem: Burger price updated to 9.0.",
     "MenuItem: Burger added to Menu lunch.",
     "MenuItem: Chicken Wings already exists in Menu lunch.",
     "Menu: dinner imported.",
     "MenuItem: Mega \"Burger\" added to Menu dinner.",
     "MenuItem: Lobster Mac & Cheese added to Menu dinner."
-  ]
-}
+    ]}
 ```
 
-In case of errors, the response will have `"success": false` and will include error information in the logs.
+## Implementation Notes
+
+- Direct menu–item relationship (no join table)
+- Database-level integrity via unique indexes and foreign keys
+- Import operations are create-only to preserve data consistency
+- Distinct “Burger” items across menus reflect independent pricing contexts
 
