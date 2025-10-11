@@ -6,9 +6,15 @@ RSpec.describe "MenuItems API", type: :request do
   describe "GET /menu_items" do
     # Tests that the API can return a list of all menu items
     it "returns all menu items" do
-      # Create some menu items
-      create(:menu_item, name: "Burger")
-      create(:menu_item, name: "Fries")
+      # Create different restaurants to avoid name conflicts
+      restaurant1 = create(:restaurant)
+      restaurant2 = create(:restaurant)
+      menu1 = create(:menu, restaurant: restaurant1)
+      menu2 = create(:menu, restaurant: restaurant2)
+
+      # Create some menu items in different menus
+      create(:menu_item, name: "Burger", menu: menu1)
+      create(:menu_item, name: "Fries", menu: menu2)
 
       get "/menu_items"
 
@@ -24,7 +30,8 @@ RSpec.describe "MenuItems API", type: :request do
   describe "POST /menu_items" do
     # Tests that the API can create a new menu item
     it "creates a menu_item" do
-      post "/menu_items", params: { menu_item: { name: "Salad", price: 5.0 } }
+      menu = create(:menu)
+      post "/menu_items", params: { menu_item: { name: "Salad", price: 5.0, menu_id: menu.id } }
 
       expect(response).to have_http_status(:created)
       body = JSON.parse(response.body)

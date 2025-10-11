@@ -1,5 +1,5 @@
 FactoryBot.define do
   factory :restaurant do
-    name { "MyString" }
+    sequence(:name) { |n| "Restaurant #{n}" }
   end
 end

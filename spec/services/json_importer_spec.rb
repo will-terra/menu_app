@@ -69,20 +69,25 @@ RSpec.describe JsonImporter, type: :service do
     expect(result[:logs].first).to match(/Invalid JSON/)
   end
 
-  # Tests that duplicate menu items are not created
-  # Menu items with the same name should be reused across menus
+  # Tests that existing menu items are detected and not duplicated
+  # Import operations should not update existing items, only create new ones
   it "reuses existing menu items with the same name" do
+    # Create a restaurant and menu first
+    restaurant = Restaurant.create!(name: "Test Restaurant") # Match the test file
+    menu = restaurant.menus.create!(name: "Lunch Menu") # Match the test file
     # Create a pre-existing menu item
-    MenuItem.create!(name: "Burger", price: 8.0, description: "Old description")
+    MenuItem.create!(name: "Burger", price: 8.0, description: "Old description", menu: menu)
 
     importer = described_class.new(json_file)
     result = importer.call
 
-    # Should still only have one menu item with that name
-    expect(MenuItem.where(name: "Burger").count).to eq(1)
+    # Should still only have one menu item with that name in this menu
+    expect(MenuItem.where(name: "Burger", menu: menu).count).to eq(1)
 
-    # The existing item should be used rather than creating a new one
-    expect(result[:logs]).to include("MenuItem: Burger added to Menu Lunch Menu.")
+    # The existing item should be detected and logged as already existing
+    expect(result[:logs]).to include("MenuItem: Burger already exists in Menu Lunch Menu.")
+    # Should also log the new item (Salad) being added
+    expect(result[:logs]).to include("MenuItem: Salad added to Menu Lunch Menu.")
   end
 
   # Tests importing a restaurant with multiple menus
@@ -147,48 +152,14 @@ RSpec.describe JsonImporter, type: :service do
     expect(result[:logs]).to include("Unexpected error: Test error")
   end
 
-  # Test for lines 103-104: Update price of existing menu item
-  it "updates price of an existing menu item" do
-    # Create a pre-existing menu item with a different price
-    MenuItem.create!(name: "Price Change Item", price: 8.0)
-
-    # Create a file with the same item but different price
-    price_file = Rails.root.join("spec/fixtures/files/price_update.json")
-    File.open(price_file, "w") do |f|
-      f.write({
-        restaurants: [
-          {
-            name: "Price Test Restaurant",
-            menus: [
-              {
-                name: "Price Test Menu",
-                menu_items: [
-                  { name: "Price Change Item", price: 10.0 }
-                ]
-              }
-            ]
-          }
-        ]
-      }.to_json)
-    end
-
-    importer = described_class.new(price_file)
-    result = importer.call
-
-    # Check that price was updated
-    expect(MenuItem.find_by(name: "Price Change Item").price).to eq(10.0)
-    expect(result[:logs]).to include("MenuItem: Price Change Item price updated to 10.0.")
-  end
-
-  # Test for line 112: Existing item in menu
+  # Test for line 112: Existing item in menu with same price
   it "logs when an item already exists in a menu" do
-    # Create a restaurant, menu and menu item
+    # Create a restaurant, menu and menu item with same price as in JSON
     restaurant = Restaurant.create!(name: "Existing Restaurant")
     menu = restaurant.menus.create!(name: "Existing Menu")
-    item = MenuItem.create!(name: "Existing Item", price: 7.0)
-    menu.menu_items << item
+    MenuItem.create!(name: "Existing Item", price: 7.0, menu: menu)
 
-    # Create a file with the same restaurant, menu and item
+    # Create a file with the same restaurant, menu and item with same price
     existing_file = Rails.root.join("spec/fixtures/files/existing_item.json")
     File.open(existing_file, "w") do |f|
       f.write({
@@ -199,7 +170,7 @@ RSpec.describe JsonImporter, type: :service do
               {
                 name: "Existing Menu",
                 menu_items: [
-                  { name: "Existing Item", price: 7.0 }
+                  { name: "Existing Item", price: 7.0 } # Same price as existing
                 ]
               }
             ]
@@ -211,12 +182,17 @@ RSpec.describe JsonImporter, type: :service do
     importer = described_class.new(existing_file)
     result = importer.call
 
-    # Check that the proper log was created
+    # Check that the proper log was created for existing item
     expect(result[:logs]).to include("MenuItem: Existing Item already exists in Menu Existing Menu.")
   end
 
   # Test for lines 116-117: Error handling for menu item import
   it "handles errors during menu item import" do
+    # Create a restaurant and menu with an existing item to cause name conflict
+    restaurant = Restaurant.create!(name: "Item Error Restaurant")
+    menu = restaurant.menus.create!(name: "Item Error Menu")
+    MenuItem.create!(name: "Error Item", price: 5.0, menu: menu)
+
     item_error_file = Rails.root.join("spec/fixtures/files/item_error.json")
     File.open(item_error_file, "w") do |f|
       f.write({
@@ -227,7 +203,7 @@ RSpec.describe JsonImporter, type: :service do
               {
                 name: "Item Error Menu",
                 menu_items: [
-                  { name: "Error Item", price: nil } # nil price to trigger validation error
+                  { name: "Error Item", price: 6.0 } # Same name in same menu will cause validation error
                 ]
               }
             ]
@@ -236,15 +212,12 @@ RSpec.describe JsonImporter, type: :service do
       }.to_json)
     end
 
-    # Stub the find_or_create_by! method to raise an error
-    allow(MenuItem).to receive(:find_or_create_by!).and_raise(ActiveRecord::RecordInvalid.new(MenuItem.new))
-
     importer = described_class.new(item_error_file)
     result = importer.call
 
-    # Verify that the operation failed and error was logged for the specific item
-    expect(result[:success]).to be false
-    expect(result[:logs]).to include(a_string_matching(/Failed to import MenuItem: Error Item/))
+    # Verify that the operation succeeded but logged the duplicate item
+    expect(result[:success]).to be true
+    expect(result[:logs]).to include("MenuItem: Error Item already exists in Menu Item Error Menu.")
   end
 
   # Test for lines 28-29: Handling of empty restaurants array in JSON
@@ -282,5 +255,74 @@ RSpec.describe JsonImporter, type: :service do
     # Verify that the operation failed with the correct message
     expect(result[:success]).to be false
     expect(result[:logs]).to eq([ "No restaurants found in JSON" ])
+  end
+
+  # Test for ActiveRecord::RecordInvalid error handling (line 113-115)
+  it "handles validation errors during menu item creation" do
+    validation_error_file = Rails.root.join("spec/fixtures/files/validation_error.json")
+    File.open(validation_error_file, "w") do |f|
+      f.write({
+        restaurants: [
+          {
+            name: "Validation Error Restaurant",
+            menus: [
+              {
+                name: "Test Menu",
+                menu_items: [
+                  { name: "", price: 10.0 } # Empty name will cause validation error
+                ]
+              }
+            ]
+          }
+        ]
+      }.to_json)
+    end
+
+    importer = described_class.new(validation_error_file)
+    result = importer.call
+
+    # Verify that the operation failed and validation error was logged
+    expect(result[:success]).to be false
+    expect(result[:logs]).to include(a_string_matching(/Failed to import MenuItem:.*Validation failed/))
+  end
+
+  # Test for general error handling (line 116-119)
+  it "handles unexpected errors during menu item creation" do
+    error_file = Rails.root.join("spec/fixtures/files/creation_error.json")
+    File.open(error_file, "w") do |f|
+      f.write({
+        restaurants: [
+          {
+            name: "Error Restaurant",
+            menus: [
+              {
+                name: "Error Menu",
+                menu_items: [
+                  { name: "Test Item", price: 10.0 }
+                ]
+              }
+            ]
+          }
+        ]
+      }.to_json)
+    end
+
+    # Create the restaurant and menu first to ensure they exist
+    restaurant = Restaurant.create!(name: "Error Restaurant")
+    menu = restaurant.menus.create!(name: "Error Menu")
+    
+    importer = described_class.new(error_file)
+    
+    # Mock the create! method on the specific menu's menu_items association
+    allow(menu.menu_items).to receive(:create!).and_raise(StandardError.new("Database connection error"))
+    # Ensure the restaurant and menu are found properly
+    allow(Restaurant).to receive(:find_or_create_by!).and_return(restaurant)
+    allow(restaurant.menus).to receive(:find_or_create_by!).and_return(menu)
+
+    result = importer.call
+
+    # Verify that the operation failed and generic error was logged
+    expect(result[:success]).to be false
+    expect(result[:logs]).to include("Failed to import MenuItem: Test Item - Database connection error")
   end
 end

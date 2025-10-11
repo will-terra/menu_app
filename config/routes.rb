@@ -11,13 +11,7 @@ Rails.application.routes.draw do
     resources :menus, only: [ :index, :show, :create, :update, :destroy ]
   end
 
-  # Menu routes with nested menu entries
-  # GET /menus/:menu_id/menu_entries - list items in a menu
-  # POST /menus/:menu_id/menu_entries - add item to a menu (with menu_item_id or menu_item_name)
-  # DELETE /menus/:menu_id/menu_entries/:id - remove item from a menu
-  resources :menus, only: [] do
-    resources :menu_entries, only: [ :index, :create, :destroy ]
-  end
+
 
   # Global catalog of menu items (independent of menus)
   # GET /menu_items - list all menu items
