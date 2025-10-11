@@ -310,9 +310,9 @@ RSpec.describe JsonImporter, type: :service do
     # Create the restaurant and menu first to ensure they exist
     restaurant = Restaurant.create!(name: "Error Restaurant")
     menu = restaurant.menus.create!(name: "Error Menu")
-    
+
     importer = described_class.new(error_file)
-    
+
     # Mock the create! method on the specific menu's menu_items association
     allow(menu.menu_items).to receive(:create!).and_raise(StandardError.new("Database connection error"))
     # Ensure the restaurant and menu are found properly
