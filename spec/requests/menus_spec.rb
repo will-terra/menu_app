@@ -9,8 +9,7 @@ RSpec.describe "Menus API", type: :request do
   describe "GET /restaurants/:restaurant_id/menus" do
     # Creates test data using FactoryBot before each test in this block
     let!(:menu) { create(:menu, restaurant: restaurant) }
-    let!(:menu_item) { create(:menu_item) }
-    let!(:menu_entry) { create(:menu_entry, menu: menu, menu_item: menu_item) }
+    let!(:menu_item) { create(:menu_item, menu: menu) }
 
     # Tests that the API returns a list of menus with their associated menu items
     it "returns menus with their menu_items" do
@@ -36,8 +35,7 @@ RSpec.describe "Menus API", type: :request do
   describe "GET /restaurants/:restaurant_id/menus/:id" do
     # Creates test data using FactoryBot for this specific test
     let!(:menu) { create(:menu, restaurant: restaurant, name: "Test Menu", description: "Test Description") }
-    let!(:menu_item) { create(:menu_item, name: "Test Item", description: "Item Description") }
-    let!(:menu_entry) { create(:menu_entry, menu: menu, menu_item: menu_item) }
+    let!(:menu_item) { create(:menu_item, name: "Test Item", description: "Item Description", menu: menu) }
 
     # Tests that the API returns a specific menu with its associated menu items
     it "returns a specific menu with its menu_items" do

@@ -11,11 +11,7 @@ RSpec.describe Menu, type: :model do
   # This ensures that all menus have an identification
   it { should validate_presence_of(:name) }
 
-  # Tests that Menu has many entries (menu_entries) with cascade deletion
-  # When a menu is deleted, all its entries are also removed
-  it { should have_many(:menu_entries).dependent(:destroy) }
-
-  # Tests that Menu has many items (menu_items) through the junction table menu_entries
-  # This is the many-to-many relationship between menus and menu items
-  it { should have_many(:menu_items).through(:menu_entries) }
+  # Tests that Menu has many menu items with cascade deletion
+  # When a menu is deleted, all its menu items are also removed
+  it { should have_many(:menu_items).dependent(:destroy) }
 end

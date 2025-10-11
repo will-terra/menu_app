@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :menu do
-    name { "Breakfast" }
+    sequence(:name) { |n| "Menu #{n}" }
     description { "Morning menu" }
     association :restaurant
   end
