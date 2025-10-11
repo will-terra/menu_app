@@ -45,6 +45,7 @@ App runs at: [http://localhost:3000](http://localhost:3000)
 bundle exec rspec
 ```
 Coverage report: `coverage/index.html`
+<img width="1440" height="auto" alt="image" src="https://github.com/user-attachments/assets/04a5c887-8a2a-43aa-b474-009f278d1304" />
 
 ## Available API Endpoints
 
